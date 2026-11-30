@@ -38,7 +38,7 @@ def main(argv=None):
         planned = renamer.rename_files()
         if not planned:
             print("No matching files found.")
-            return
+            return 0
 
         print("Planned renames:")
         for source, destination in planned:
@@ -46,13 +46,15 @@ def main(argv=None):
 
         if not args.apply:
             print("Preview only; rerun with --apply to rename these files.")
-            return
+            return 0
 
         renamer.apply_renames(planned)
         print(f"Renamed {len(planned)} file(s).")
+        return 0
     except (OSError, ValueError, RuntimeError) as error:
         print(f"Error: {error}")
+        return 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
