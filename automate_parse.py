@@ -10,8 +10,10 @@ class FileRenamer:
         self.change_char = change_char
 
     def check_path(self, path):
-        """Use the demo directory when no path is supplied."""
-        return Path(path) if path else Path("./files_demo")
+        """Require an explicit working directory path."""
+        if not path:
+            raise ValueError("A working directory path must be provided.")
+        return Path(path)
 
     def plan_renames(self):
         """Return validated (source, destination) pairs without changing files.
