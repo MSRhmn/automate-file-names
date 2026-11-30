@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 
@@ -70,10 +71,19 @@ class FileRenamer:
         return planned
 
     def apply_renames(self, planned):
-        """Apply a previously previewed plan if it is still current and safe."""
+        """Apply a previewed plan without replacing an existing destination."""
         current_plan = self.plan_renames()
         if current_plan != planned:
             raise RuntimeError("The directory changed after preview; review the plan again.")
 
         for source, destination in planned:
-            source.rename(destination)
+            # Creating a hard link fails atomically if the destination exists,
+            # closing the race between the collision check and the move.
+            os.link(source, destination, follow_symlinks=False)
+            try:
+                source.unlink()
+            except OSError as error:
+                raise OSError(
+                    f"Created '{destination.name}', but could not remove "
+                    f"'{source.name}'; both names may remain."
+                ) from error
